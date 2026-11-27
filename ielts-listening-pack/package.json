@@ -1,0 +1,12 @@
+{
+  "name": "ielts-listening-pack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IELTS listening lesson sheet + interactive courseware generator (templates and workflow only)",
+  "scripts": {
+    "build": "node assets/word-template/generate.js assets/word-template/data.sample.json"
+  },
+  "dependencies": {
+    "docx": "^9.16.1"
+  }
+}

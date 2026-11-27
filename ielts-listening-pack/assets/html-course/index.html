@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE: Lesson Title · Interactive Listening Courseware}}</title>
+<!-- FILL-1: 全文搜索替换篇目信息（标题/header/页脚）+ 替换开场卡 3 个导入问题（intro-phrases 3 个 li），音频文件按 audio/00-intro.mp3 + audio/q{题号}.mp3 命名 -->
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --accent: #1d4ed8;
+    --accent-soft: #e8effd;
+    --green: #15803d;
+    --green-soft: #e7f6ec;
+    --red: #dc2626;
+    --note-bg: #fffbeb;
+    --card-border: #d7dce6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+    background: #f3f5f9;
+    color: var(--ink);
+    font-size: 28px;
+    line-height: 1.55;
+  }
+  header {
+    background: #16213e;
+    color: #fff;
+    padding: 22px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  }
+  header h1 { font-size: 34px; font-weight: 700; }
+  header h1 span { color: #9db8f5; font-size: 24px; font-weight: 400; margin-left: 14px; }
+  .header-btns { display: flex; gap: 10px; }
+  .hbtn {
+    background: #2c3e6b; color: #fff; border: none; border-radius: 10px;
+    font-size: 20px; padding: 10px 18px; cursor: pointer;
+  }
+  .hbtn:hover { background: #3c52a0; }
+
+  nav {
+    position: sticky; top: 84px; z-index: 40;
+    background: #ffffffee; backdrop-filter: blur(6px);
+    padding: 12px 40px; display: flex; gap: 10px; flex-wrap: wrap;
+    border-bottom: 2px solid var(--card-border);
+  }
+  .navbtn {
+    border: 2px solid var(--accent); background: #fff; color: var(--accent);
+    border-radius: 999px; padding: 8px 20px; font-size: 21px; font-weight: 600; cursor: pointer;
+  }
+  .navbtn.active, .navbtn:hover { background: var(--accent); color: #fff; }
+  .navbtn.done { border-color: var(--green); color: var(--green); }
+  .navbtn.done.active { background: var(--green); color: #fff; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 30px 40px 80px; }
+
+  .card {
+    background: #fff; border: 2px solid var(--card-border); border-radius: 18px;
+    padding: 30px 36px; margin-bottom: 34px;
+    box-shadow: 0 3px 14px rgba(20,40,90,.07);
+  }
+  .qtag {
+    display: inline-block; background: var(--accent); color: #fff;
+    font-size: 22px; font-weight: 700; border-radius: 10px; padding: 4px 16px; margin-bottom: 14px;
+  }
+  .qtag.map { background: var(--green); }
+  h2.qstem { font-size: 34px; line-height: 1.4; margin-bottom: 18px; font-weight: 700; }
+
+  .opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .opt {
+    display: flex; gap: 14px; align-items: baseline;
+    border: 2px solid #e3e8f2; border-radius: 12px; padding: 12px 18px;
+    font-size: 27px; cursor: pointer; transition: all .15s;
+  }
+  .opt .letter { font-weight: 800; color: var(--accent); }
+  .opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.right { border-color: var(--green); background: var(--green-soft); }
+  .opt.right .letter { color: var(--green); }
+  .opt.wrong { border-color: var(--red); background: #fdeaea; }
+  .opt.wrong .letter { color: var(--red); }
+
+  .audio-bar {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--accent-soft); border-radius: 14px; padding: 14px 20px; margin: 16px 0;
+  }
+  .playbtn {
+    background: var(--accent); border: none; color: #fff; font-size: 23px; font-weight: 700;
+    border-radius: 12px; padding: 14px 26px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  }
+  .playbtn:hover { background: #1e40af; }
+  .playbtn.playing { background: var(--red); }
+  .loopbtn {
+    background: #fff; border: 2px solid var(--accent); color: var(--accent);
+    font-size: 20px; border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 600;
+  }
+  .loopbtn.on { background: var(--accent); color: #fff; }
+  .audio-bar audio { display: none; }
+  .progress {
+    flex: 1; min-width: 180px; height: 12px; background: #c9d7f5; border-radius: 999px; overflow: hidden;
+    cursor: pointer; touch-action: none; position: relative;
+  }
+  .progress > div { height: 100%; width: 0%; background: var(--accent); pointer-events: none; }
+  .progress:hover::after {
+    content: ''; position: absolute; top: 50%; right: 0; width: 14px; height: 14px;
+    transform: translate(50%, -50%); background: #fff; border: 3px solid var(--accent);
+    border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.25); pointer-events: none;
+  }
+  .tlabel { font-size: 19px; color: #475569; min-width: 86px; text-align: right; }
+
+  .note-zone { margin-top: 18px; }
+  .note-zone label { font-size: 23px; font-weight: 700; color: #92600a; display: block; margin-bottom: 8px; }
+  .note-zone textarea {
+    width: 100%; min-height: 140px; font-size: 26px; line-height: 1.5;
+    border: 2px dashed #d3a13c; border-radius: 12px; background: var(--note-bg);
+    padding: 16px 20px; resize: vertical; font-family: inherit;
+  }
+  .note-zone textarea:focus { outline: 3px solid #f0b429; }
+  .saved-tip { font-size: 17px; color: #94a3b8; text-align: right; margin-top: 4px; }
+
+  .ans-row { margin-top: 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .ansbtn {
+    background: #fff; border: 2px solid var(--red); color: var(--red);
+    font-size: 21px; font-weight: 700; border-radius: 10px; padding: 10px 20px; cursor: pointer;
+  }
+  .ansbtn:hover { background: #fdeaea; }
+  .answer {
+    display: none; font-size: 30px; font-weight: 800; color: var(--red);
+    background: #fdeaea; border-radius: 12px; padding: 12px 22px;
+  }
+  .answer.show { display: inline-block; animation: pop .25s ease; }
+  .keyline { display: none; width: 100%; font-size: 24px; color: #7c2d12; background: #fff4ed; border-left: 6px solid #ea580c; border-radius: 8px; padding: 12px 18px; font-style: italic; }
+  .keyline.show { display: block; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .mapimg { width: 100%; max-width: 760px; display: block; margin: 10px auto 20px; border: 2px solid var(--card-border); border-radius: 12px; }
+  .mapitems { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .mapitems { grid-template-columns: 1fr; } }
+  .mapitem {
+    border: 2px solid #e3e8f2; border-radius: 14px; padding: 18px 22px;
+  }
+  .mapitem .mq { font-size: 27px; font-weight: 700; margin-bottom: 10px; }
+  .mapitem .ansbtn { font-size: 19px; padding: 8px 16px; }
+  .mapitem .answer { font-size: 26px; padding: 8px 16px; }
+  .mapitem .keyline { font-size: 20px; }
+
+  .intro-phrases { background: var(--accent-soft); border-radius: 14px; padding: 18px 24px; margin: 14px 0; }
+  .intro-phrases li { font-size: 28px; margin: 12px 0 12px 28px; font-style: italic; }
+
+  .stitle { font-size: 40px; font-weight: 800; margin: 10px 0 6px; }
+  .ssub { font-size: 24px; color: #64748b; margin-bottom: 22px; }
+
+  footer { text-align: center; color: #94a3b8; font-size: 19px; padding: 30px 0 50px; }
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: #16213e; color: #fff; font-size: 21px; padding: 12px 26px;
+    border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 99;
+  }
+  .toast.show { opacity: .95; }
+
+  /* ---------- 文字高亮与旁注 ---------- */
+  .hlable { cursor: text; }
+  .mark.y { background: #ffe58f; }
+  .mark.g { background: #b7ebc6; }
+  .mark.b { background: #bfdbfe; }
+  .mark.r { background: #fecaca; }
+  .mark.n { background: #fff3c4; border-bottom: 3px dashed #d3a13c; }
+  .note-bubble {
+    display: inline-block; font-size: 16px; line-height: 1.3;
+    background: #fff7d6; border: 1.5px solid #d3a13c; border-radius: 8px;
+    padding: 2px 10px; margin-left: 8px; cursor: pointer; vertical-align: middle;
+    color: #7c5800; font-weight: 600;
+  }
+  .note-bubble:hover { background: #ffe9a8; }
+  #hlbar {
+    display: none; position: fixed; z-index: 98;
+    background: #16213e; border-radius: 12px; padding: 8px 10px;
+    gap: 8px; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  }
+  #hlbar .sw { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; cursor: pointer; }
+  #hlbar .sw:hover { transform: scale(1.12); }
+  #hlbar button.act {
+    background: #2c3e6b; color: #fff; border: none; border-radius: 7px;
+    font-size: 17px; padding: 6px 12px; cursor: pointer;
+  }
+  #hlbar button.act:hover { background: #3c52a0; }
+
+  /* ---------- 完整题目框架 + Understanding Check ---------- */
+  .exam-inst { font-size: 22px; font-weight: 800; margin: 16px 0 6px; }
+  .exam-inst > span { font-weight: 600; color: #64748b; }
+  .exam-table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+  .exam-table th, .exam-table td { border: 2px solid #64748b; padding: 8px 12px; font-size: 20px; text-align: left; vertical-align: top; }
+  .exam-table th { background: #e8eefc; font-size: 19px; }
+  .exam-notes { list-style: disc; padding-left: 30px; margin: 4px 0 16px; }
+  .exam-notes li { font-size: 21px; margin: 8px 0; }
+  .gap { display: inline-block; min-width: 130px; border-bottom: 2.5px solid #334155; text-align: center; padding: 0 10px; margin: 0 3px; color: var(--accent); font-weight: 800; }
+  .qno { display: inline-block; min-width: 30px; text-align: center; background: var(--accent); color: #fff; border-radius: 8px; font-size: 16px; padding: 1px 6px; margin-left: 6px; }
+  .check-zone { background: #f0f7ff; border: 2px dashed #94b4e8; border-radius: 14px; padding: 12px 18px; margin-top: 14px; }
+  .check-zone h4 { margin: 0 0 6px; font-size: 20px; color: #1d4ed8; }
+  .check-zone ul { margin: 0; padding-left: 24px; }
+  .check-zone li { font-size: 19px; margin: 5px 0; color: #1e293b; }
+  .chkbtn { font-size: 17px; padding: 6px 14px; border-radius: 999px; border: 2px solid #1d4ed8; background: #fff; color: #1d4ed8; font-weight: 700; margin-top: 8px; cursor: pointer; }
+  .chk-ans { display: none; font-size: 18px; color: #15803d; font-weight: 600; margin-top: 8px; }
+  .check-zone.open .chk-ans { display: block; }
+  /* FILL-9: 题卡内音频文字稿（点击展开，重点短语高亮） */
+  .scrbtn { font-size: 17px; padding: 6px 14px; border-radius: 999px; border: 2px solid #7c3aed; background: #fff; color: #7c3aed; font-weight: 700; margin-top: 8px; cursor: pointer; }
+  .script-box { display: none; margin-top: 10px; padding: 16px 20px; background: #f5f3ff; border: 2px solid #ddd6fe; border-radius: 12px; font-size: 19px; line-height: 1.75; }
+  .script-box.open { display: block; }
+  .script-box .sl { margin: 4px 0; }
+  .script-box .spk { font-weight: 800; color: #5b21b6; margin-right: 6px; }
+  .script-box .kph { background: #fde68a; padding: 1px 5px; border-radius: 5px; font-weight: 700; }
+  .script-box .zh-note { font-size: 14px; color: #9ca3af; }
+  .script-box .stage { font-size: 16px; color: #9ca3af; font-style: italic; }
+
+  /* ---------- 题卡内完整原题框架（硬性规则③）：填空卡嵌入整张原表/整段提纲 ---------- */
+  .qframe { background: #fff; margin: 6px 0 14px; }
+  .qframe th.title { text-align: center; font-size: 23px; padding: 10px; }
+  .gapnum { color: #1d4ed8; font-weight: 800; margin-right: 2px; font-size: 18px; }
+  .gapdots { display: inline-block; min-width: 110px; border-bottom: 2.5px dotted #94a3b8; height: 0.85em; margin: 0 8px; }
+  .gap-pos { white-space: nowrap; }
+  .qframe input.qinput { max-width: 100%; }
+  .qframe tr.hl-row td { background: #fef9c3; }
+  .notesframe { background: #fff; border: 2px solid #64748b; border-radius: 10px; padding: 14px 20px; margin: 6px 0 14px; }
+  .nf-title { font-size: 22px; font-weight: 800; margin: 8px 0 2px; color: #1e293b; }
+  .nf-final { font-size: 21px; margin: 12px 0 2px; }
+  .notesframe li.hl-item, .notesframe p.hl-item { background: #fef9c3; border-radius: 6px; padding: 2px 8px; margin-left: -8px; }
+  .exam-notes li.sub { list-style: circle; margin-left: 28px; color: #334155; }
+
+  /* ---------- 框架条（FILL-4a）：拆题时遗漏的原题面内容，插在各部分边界的单题之间 ---------- */
+  .fwstrip { background: #f8fafc; border: 2px dashed #64748b; border-radius: 14px; padding: 14px 22px 10px; margin: 26px 0; }
+  .fwstrip .fw-chip { display: inline-block; background: #475569; color: #fff; font-size: 21px; font-weight: 800; padding: 5px 18px; border-radius: 999px; margin-bottom: 6px; }
+  .fwstrip .exam-inst { margin-top: 6px; }
+  .fwstrip .exam-table { background: #fff; margin-bottom: 6px; }
+  .fwstrip .note-zone { margin-top: 4px; }
+
+  /* ---------- 生词总结与练习 ---------- */
+  .tag-step4 { background: #92600a; }
+  .vocab-block h3 { font-size: 30px; margin: 26px 0 14px; }
+  .vocab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 900px) { .vocab-grid { grid-template-columns: 1fr; } }
+  .vcard {
+    border: 2px solid #e3e8f2; border-radius: 12px; padding: 12px 18px;
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  }
+  .vcard .en { font-size: 26px; font-weight: 700; }
+  .vcard .ipa { font-size: 20px; color: #64748b; }
+  .vcard .pos { font-size: 20px; color: var(--accent); font-weight: 700; }
+  .vcard .zh { font-size: 23px; color: #92600a; transition: filter .3s; }
+  #sec-vocab.hidezh .zh { filter: blur(10px); }
+  .zh-toggle {
+    background: #fff; border: 2px solid #92600a; color: #92600a;
+    font-size: 20px; font-weight: 700; border-radius: 10px; padding: 8px 18px; cursor: pointer;
+    margin: 6px 0 4px;
+  }
+  #sec-vocab.hidezh .zh-toggle { background: #92600a; color: #fff; }
+  .wordbank {
+    display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 18px;
+    background: var(--accent-soft); border-radius: 12px; padding: 14px 18px;
+  }
+  .wordbank .pill {
+    background: #fff; border: 2px solid var(--accent); color: var(--accent);
+    border-radius: 999px; padding: 6px 16px; font-size: 23px; font-weight: 700;
+  }
+  .t6 { list-style: none; counter-reset: t6; margin: 0; }
+  .t6 li {
+    counter-increment: t6; font-size: 27px; margin: 14px 0;
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .t6 li::before {
+    content: counter(t6) '.'; font-weight: 800; color: var(--accent); font-size: 26px;
+  }
+  .t6 input {
+    font-size: 26px; font-family: inherit; border: none; border-bottom: 3px solid #94a3b8;
+    background: #f8fafc; padding: 4px 10px; width: 300px; outline: none;
+  }
+  .t6 input:focus { border-bottom-color: var(--accent); background: var(--accent-soft); }
+  .t6 input.filled { border-bottom-color: var(--green); color: var(--green); font-weight: 700; background: var(--green-soft); }
+
+  /* ---------- 口语活动 ---------- */
+  .tag-speaking { background: #0e7490; }
+  .sp-checklist {
+    background: #ecfeff; border: 2px solid #0e7490; border-radius: 14px;
+    padding: 16px 22px; margin: 14px 0 20px;
+  }
+  .sp-checklist .sp-progress { font-size: 25px; font-weight: 800; color: #0e7490; margin-bottom: 8px; }
+  .sp-checklist .sp-words { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sp-word {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 2px solid #a5d8dd; border-radius: 999px;
+    padding: 6px 16px; font-size: 22px; font-weight: 600; cursor: pointer; user-select: none;
+  }
+  .sp-word .tick {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #a5d8dd;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 17px; color: #fff; flex: none;
+  }
+  .sp-word.used { border-color: var(--green); background: var(--green-soft); }
+  .sp-word.used .tick { background: var(--green); border-color: var(--green); }
+  .sp-task {
+    border: 2px solid #e3e8f2; border-left: 8px solid #0e7490; border-radius: 12px;
+    padding: 18px 24px; margin: 18px 0;
+  }
+  .sp-task h3 { font-size: 27px; margin-bottom: 10px; }
+  .sp-task h3 .sp-letter {
+    display: inline-block; background: #0e7490; color: #fff; border-radius: 8px;
+    font-size: 20px; padding: 2px 12px; margin-right: 10px; vertical-align: middle;
+  }
+  .sp-task p, .sp-task li { font-size: 25px; line-height: 1.55; }
+  .sp-task ol, .sp-task ul { margin-left: 30px; }
+  .sp-task ol li, .sp-task ul li { margin: 10px 0; }
+  .sp-hint { font-size: 20px; color: #64748b; margin-top: 8px; font-style: italic; }
+  .sp-timer-bar { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+  .sp-timer-btn {
+    background: #0e7490; color: #fff; border: none; border-radius: 12px;
+    font-size: 22px; font-weight: 700; padding: 12px 24px; cursor: pointer;
+  }
+  .sp-timer-btn:hover { background: #155e75; }
+  .sp-timer-btn.stop { background: var(--red); }
+  .sp-timer-display {
+    font-size: 44px; font-weight: 800; color: #0e7490; font-variant-numeric: tab-nums;
+    min-width: 110px; text-align: center; background: #ecfeff; border-radius: 12px; padding: 4px 16px;
+  }
+  .sp-timer-display.warn { color: var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>{{篇目标题}} <span>{{IELTS Listening · Test X · Part Y · Questions 起–止}}</span></h1>
+  <div class="header-btns">
+    <button class="hbtn" onclick="toggleAnswersAll()" id="showAllBtn">👁 Show all answers</button>
+    <button class="hbtn" onclick="clearAllMarks()">🧹 Clear all highlights</button>
+    <button class="hbtn" onclick="document.documentElement.requestFullscreen()">⛶ Fullscreen</button>
+  </div>
+</header>
+
+<nav id="nav"></nav>
+
+<main>
+  <!-- FILL-1 / FILL-3: 篇目信息 + 开场三问（与 Word Task 1 逐字一致） -->
+  <section class="card" id="sec-intro">
+    <div class="qtag">Introduction</div>
+    <div class="stitle">Lead-in: Talk About the Topic 💬</div>
+    <div class="ssub">Discuss the THREE questions with your partner. Share what you already know, then predict what the recording will cover.</div>
+    <ul class="intro-phrases">
+      <li>QUESTION 1 — activate experience: a personal question about the topic (e.g. Have you ever visited / heard of …?)</li>
+      <li>QUESTION 2 — background knowledge: ask students to list / explain what they know (e.g. What problems or features are related to this topic?)</li>
+      <li>QUESTION 3 — predict: point at the recording title/situation and ask what it will cover (e.g. What words might you hear?)</li>
+    </ul>
+    <div class="audio-bar">
+      <button class="playbtn" data-audio="audio/00-intro.mp3" data-id="intro">▶ Play intro</button>
+      <button class="loopbtn" data-for="intro">🔁 Loop</button>
+      <div class="progress" data-pid="intro"><div></div></div>
+      <span class="tlabel" data-tid="intro">0:00</span>
+    </div>
+    <div class="note-zone">
+      <label>📝 Notes / Board</label>
+      <textarea data-note="intro" placeholder="Write the class's guesses here…"></textarea>
+      <div class="saved-tip">Auto-saved ✓</div>
+    </div>
+  </section>
+
+  <!-- FILL-4a: 框架条。只放部分标签 + 指令句 + Predictions，不放残缺表格。data-note 用 fw1/fw2/… 依次编号。 -->
+  <div class="fwstrip" id="sec-fw1">
+    <span class="fw-chip">Questions 11–12</span>
+    <div class="exam-inst">Complete the questions below. <span>Write ONE WORD ONLY for each answer.</span></div>
+    <ul class="exam-notes">
+      <li>（此部分被拆掉的、不带题号的原题行放在这里——没有则省略）</li>
+    </ul>
+    <div class="note-zone">
+      <label>📝 Predictions / Board</label>
+      <textarea data-note="fw1" placeholder="Predict: what kind of word fits each gap — a name, a number, a place?"></textarea>
+      <div class="saved-tip">Auto-saved ✓</div>
+    </div>
+  </div>
+
+  <!-- FILL-4 / FILL-5 / FILL-9: 单选题样板。题干照抄原句全文；ANSWERS 在脚本中替换。 -->
+  <section class="card" id="sec-q11">
+    <div class="qtag">Question 11 · Multiple choice</div>
+    <h2 class="qstem">{{照抄导学案原题完整句子}}</h2>
+    <div class="opts" data-q="q11">
+      <div class="opt" data-key="A"><span class="letter">A</span><span>{{option A}}</span></div>
+      <div class="opt" data-key="B"><span class="letter">B</span><span>{{option B}}</span></div>
+      <div class="opt" data-key="C"><span class="letter">C</span><span>{{option C}}</span></div>
+    </div>
+    <div class="audio-bar">
+      <button class="playbtn" data-audio="audio/q11.mp3" data-id="q11">▶ Listen Q11</button>
+      <button class="loopbtn" data-for="q11">🔁 Loop</button>
+      <div class="progress" data-pid="q11"><div></div></div>
+      <span class="tlabel" data-tid="q11">0:00</span>
+    </div>
+    <div class="ans-row">
+      <button class="ansbtn" onclick="toggleAns(this)">Show answer</button>
+      <span class="answer">Answer: {{B}}</span>
+      <div class="keyline">Evidence: {{copy the exact clue sentence from the transcript}}</div>
+    </div>
+    <div class="check-zone">
+      <h4>✔ Understanding Check</h4>
+      <ul>
+        <li>{{1–2 questions checking real understanding of this audio segment}}</li>
+      </ul>
+      <button class="chkbtn" onclick="toggleCheck(this)">Show suggested answers</button>
+      <div class="chk-ans">{{suggested answers}}</div>
+    </div>
+    <button class="scrbtn" onclick="toggleScript(this)">📄 Show script</button>
+    <div class="script-box">
+      <span class="stage">Part X · audio for Question 11</span>
+      <p class="sl"><span class="spk">SPEAKER:</span> …<span class="kph">key phrase</span><span class="zh-note">（中文注释）</span>…</p>
+    </div>
+    <div class="note-zone">
+      <label>📝 Notes / Board</label>
+      <textarea data-note="q11" placeholder="Key words…"></textarea>
+      <div class="saved-tip">Auto-saved ✓</div>
+    </div>
+  </section>
+
+  <!-- FILL-4: 填空题样板。完整原题框架 + 每空题号 + 🔊 行内手风琴。 -->
+  <section class="card" id="sec-q12">
+    <div class="qtag">Question 12 · Notes completion</div>
+    <h2 class="qstem">{{照抄导学案原题完整句子}}</h2>
+    <div class="qframe">
+      <div class="nf-title">{{table / notes title}}</div>
+      <ul class="notesframe">
+        <li class="hl-item">First heading — <b class="gapnum">12</b><span class="gapdots"></span> and background</li>
+        <li>Second heading — details without a gap (keep every original row)</li>
+        <li class="sub">Indented sub-item — keep the original hierarchy</li>
+      </ul>
+    </div>
+    <div class="audio-bar">
+      <button class="playbtn" data-audio="audio/q12.mp3" data-id="q12">▶ Listen Q12</button>
+      <button class="loopbtn" data-for="q12">🔁 Loop</button>
+      <div class="progress" data-pid="q12"><div></div></div>
+      <span class="tlabel" data-tid="q12">0:00</span>
+    </div>
+    <div class="ans-row">
+      <button class="ansbtn" onclick="toggleAns(this)">Show answer</button>
+      <span class="answer">{{answer}}</span>
+      <div class="keyline">Evidence: {{clue sentence}}</div>
+    </div>
+    <div class="check-zone">
+      <h4>✔ Understanding Check</h4>
+      <ul><li>{{question checking understanding}}</li></ul>
+      <button class="chkbtn" onclick="toggleCheck(this)">Show suggested answers</button>
+      <div class="chk-ans">{{suggested answer}}</div>
+    </div>
+    <button class="scrbtn" onclick="toggleScript(this)">📄 Show script</button>
+    <div class="script-box"><span class="stage">Part X · audio for Question 12</span><p class="sl"><span class="spk">SPEAKER:</span> …</p></div>
+    <div class="note-zone">
+      <label>📝 Notes / Board</label>
+      <textarea data-note="q12" placeholder="Key words…"></textarea>
+      <div class="saved-tip">Auto-saved ✓</div>
+    </div>
+  </section>
+
+  <!-- FILL-4: 地图题样板（无地图题时删除本段，并同步删掉脚本 SECTIONS 里的 sec-map） -->
+  <section class="card" id="sec-map">
+    <div class="qtag map">Questions 13–14 · Map labelling</div>
+    <div class="stitle">Label the Map 🗺️</div>
+    <div class="ssub">Identify the landmarks first, then listen and write the correct letters next to each gap.</div>
+    <img class="mapimg" src="map.png" alt="map placeholder">
+    <div class="mapitems">
+      <div class="mapitem" id="sec-q13">
+        <div class="mq">13 · {{place}}</div>
+        <div class="audio-bar" style="margin:8px 0">
+          <button class="playbtn" style="font-size:20px;padding:10px 18px" data-audio="audio/q13.mp3" data-id="q13">▶ Listen</button>
+          <button class="loopbtn" data-for="q13">🔁</button>
+          <div class="progress" data-pid="q13"><div></div></div>
+          <span class="tlabel" data-tid="q13">0:00</span>
+        </div>
+        <div class="ans-row">
+          <button class="ansbtn" onclick="toggleAns(this)">Answer</button>
+          <span class="answer">{{letter}}</span>
+          <div class="keyline">…<b>{{direction clue}}</b>…</div>
+        </div>
+        <div class="note-zone">
+          <label>📝 Notes</label>
+          <textarea data-note="q13" placeholder="Direction words…" style="min-height:90px;font-size:22px"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILL-6: 生词卡与 Task 6。词库必须乱序，且与 Word 版逐字相同；复制到 18 + 12 张。 -->
+  <section class="card" id="sec-vocab">
+    <div class="qtag tag-step4">Step 4 · Vocabulary & Practice</div>
+    <div class="stitle">Key Phrases & Vocabulary 📚</div>
+    <div class="ssub">Hide the Chinese and test yourself first. Then do the gap-fill exercise below.</div>
+    <button class="zh-toggle" onclick="toggleZh()">🙈 Hide Chinese (self-test)</button>
+    <div class="vocab-block">
+      <h3>Task 4 · Key Phrases from the Recording (18)</h3>
+      <div class="vocab-grid">
+        <div class="vcard"><span class="en">{{phrase 1}}</span><span class="zh">{{中文释义}}</span></div>
+        <div class="vcard"><span class="en">{{phrase 2}}</span><span class="zh">{{中文释义}}</span></div>
+      </div>
+      <h3>Task 5 · Vocabulary from the Recording (12)</h3>
+      <div class="vocab-grid">
+        <div class="vcard"><span class="en">{{word 1}}</span><span class="ipa">/ˈsample/</span><span class="pos">n.</span><span class="zh">{{中文释义}}</span></div>
+        <div class="vcard"><span class="en">{{word 2}}</span><span class="ipa">/ˈsample/</span><span class="pos">v.</span><span class="zh">{{中文释义}}</span></div>
+      </div>
+      <h3>Task 6 · Use the Phrases (gap-fill — watch the word forms)</h3>
+      <div class="wordbank">
+        <span class="pill">{{phrase 3}}</span><span class="pill">{{phrase 1}}</span>
+        <span class="pill">{{phrase 4}}</span><span class="pill">{{phrase 2}}</span>
+      </div>
+      <ol class="t6">
+        <li>{{sentence with <input data-a="answer"> in place}}</li>
+        <li>{{another sentence with <input data-a="answer">}}</li>
+      </ol>
+      <div class="ans-row">
+        <button class="ansbtn" onclick="fillT6()">Show answers</button>
+        <span style="font-size:20px;color:#64748b">For feedback: click to fill in the correct forms (in green)</span>
+      </div>
+    </div>
+    <div class="note-zone">
+      <label>📝 Notes / Board</label>
+      <textarea data-note="vocab" placeholder="Extra words, examples, common errors…"></textarea>
+      <div class="saved-tip">Auto-saved ✓</div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-full">
+    <div class="qtag">Full Recording</div>
+    <div class="stitle">Listen to the Whole Recording 🔊</div>
+    <div class="ssub">Play the complete recording — for overall listening or to round off the lesson.</div>
+    <div class="audio-bar">
+      <button class="playbtn" data-audio="audio/full.mp3" data-id="full" data-full="1">▶ Play full recording</button>
+      <button class="loopbtn" data-for="full">🔁 Loop</button>
+      <div class="progress" data-pid="full"><div></div></div>
+      <span class="tlabel" data-tid="full">0:00</span>
+    </div>
+    <div class="note-zone">
+      <label>📝 Notes / Board</label>
+      <textarea data-note="full" placeholder="Notes on the whole recording…"></textarea>
+      <div class="saved-tip">Auto-saved ✓</div>
+    </div>
+  </section>
+
+  <!-- FILL-7: 口语活动，内容取材本课词汇与听力主题。 -->
+  <section class="card" id="sec-speaking">
+    <div class="qtag tag-speaking">Speaking · Speak with New Words</div>
+    <div class="stitle">Speak with New Words 🗣️</div>
+    <div class="ssub">Use the phrases you learned today! Tick one each time you use it in speaking — how many can you collect?</div>
+    <div class="sp-checklist">
+      <div class="sp-progress" id="spProgress">Phrase challenge: 0 / 4 used 🎯</div>
+      <div class="sp-words">
+        <span class="sp-word" data-word="{{phrase 1}}"><span class="tick">✓</span>{{phrase 1}}</span>
+        <span class="sp-word" data-word="{{phrase 2}}"><span class="tick">✓</span>{{phrase 2}}</span>
+        <span class="sp-word" data-word="{{phrase 3}}"><span class="tick">✓</span>{{phrase 3}}</span>
+        <span class="sp-word" data-word="{{phrase 4}}"><span class="tick">✓</span>{{phrase 4}}</span>
+      </div>
+    </div>
+    <div class="sp-task">
+      <h3><span class="sp-letter">A</span>Retell the Recording</h3>
+      <p>{{retell prompt with timeline hints; use at least 3 phrases}}</p>
+    </div>
+    <div class="sp-task">
+      <h3><span class="sp-letter">B</span>Discussion</h3>
+      <ol><li>{{discussion question 1}}</li><li>{{discussion question 2}}</li><li>{{discussion question 3}}</li></ol>
+      <p class="sp-hint">Sentence starters: In my opinion… / The reason is that… / It would be better if…</p>
+    </div>
+    <div class="sp-task">
+      <h3><span class="sp-letter">C</span>Role-play</h3>
+      <p><b>Student A</b>: {{role A}} &nbsp;&nbsp;<b>Student B</b>: {{role B}}</p>
+      <p>Agree on a plan together. Use <b>2</b> phrases from the checklist.</p>
+    </div>
+    <div class="sp-task">
+      <h3><span class="sp-letter">D</span>60-Second Talk</h3>
+      <p>Topic: <b>{{topic}}</b>. Try to use <b>4</b> phrases from the checklist!</p>
+      <div class="sp-timer-bar">
+        <button class="sp-timer-btn" id="spTimerBtn" onclick="spTimerToggle()">⏱ Start 60-second challenge</button>
+        <div class="sp-timer-display" id="spTimerDisplay">1:00</div>
+      </div>
+    </div>
+    <div class="sp-task">
+      <h3><span class="sp-letter">E</span>Write it up</h3>
+      <p>{{same writing task as Word Task 8 — point students to the handout}}</p>
+    </div>
+    <div class="note-zone">
+      <label>📝 Notes / Board</label>
+      <textarea data-note="speaking" placeholder="Good sentences and things to correct…"></textarea>
+      <div class="saved-tip">Auto-saved ✓</div>
+    </div>
+  </section>
+</main>
+
+<footer>IELTS listening · interactive courseware template</footer>
+<div class="toast" id="toast"></div>
+
+<div id="hlbar">
+  <span class="sw" data-c="y" style="background:#ffe58f" title="Yellow"></span>
+  <span class="sw" data-c="g" style="background:#b7ebc6" title="Green"></span>
+  <span class="sw" data-c="b" style="background:#bfdbfe" title="Blue"></span>
+  <span class="sw" data-c="r" style="background:#fecaca" title="Red"></span>
+  <button class="act" data-act="note">📝 Note</button>
+  <button class="act" data-act="clear">🗑 Clear</button>
+</div>
+<script>
+/* ---------- 笔记：localStorage 自动保存 ---------- */
+const NOTES_KEY = 'ielts_listening_notes_v1';
+let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+document.querySelectorAll('textarea[data-note]').forEach(t => {
+  const k = t.dataset.note;
+  if (notes[k]) t.value = notes[k];
+  t.addEventListener('input', () => {
+    notes[k] = t.value;
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  });
+});
+
+/* ---------- 音频播放：每题独立 <audio> ---------- */
+const players = {};
+document.querySelectorAll('.playbtn').forEach(btn => {
+  const id = btn.dataset.id;
+  const a = new Audio(btn.dataset.audio);
+  players[id] = { a, btn, loop: false };
+  const bar = btn.parentElement;
+  const prog = bar.querySelector('.progress > div');
+  const tlabel = bar.querySelector('.tlabel');
+
+  btn.dataset.label = btn.textContent;
+  btn.addEventListener('click', () => {
+    if (!a.paused) a.pause();          // 暂停，保留进度
+    else a.play();                     // 从暂停位置继续
+  });
+
+  a.addEventListener('play', () => {
+    Object.values(players).forEach(p => { if (p.a !== a) p.a.pause(); });
+    btn.classList.add('playing');
+    btn.textContent = '⏸ Pause';
+    markActiveNav(id);
+  });
+  a.addEventListener('pause', () => {
+    btn.classList.remove('playing');
+    // 有播放进度且未播完 → 显示"继续"，可从当前位置接着听
+    btn.textContent = (a.currentTime > 0.2 && a.currentTime < a.duration - 0.2) ? '▶ Resume' : btn.dataset.label;
+  });
+  a.addEventListener('ended', () => {
+    btn.classList.remove('playing');
+    btn.textContent = btn.dataset.label;
+    if (players[id].loop) a.play();
+    markDone(id);
+  });
+  a.addEventListener('timeupdate', () => {
+    if (players[id].dragging) return;
+    prog.style.width = (a.currentTime / a.duration * 100 || 0) + '%';
+    const m = Math.floor(a.currentTime / 60), s = Math.floor(a.currentTime % 60);
+    tlabel.textContent = m + ':' + String(s).padStart(2,'0');
+  });
+});
+
+/* ---------- 进度条拖动 / 点击跳转 ---------- */
+const fmtT = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0');
+document.querySelectorAll('.progress').forEach(pr => {
+  const id = pr.dataset.pid;
+  const p = players[id];
+  const seek = e => {
+    const rect = pr.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    if (p.a.duration) {
+      p.a.currentTime = ratio * p.a.duration;
+      pr.firstElementChild.style.width = (ratio * 100) + '%';
+      document.querySelector('[data-tid="' + id + '"]').textContent = fmtT(p.a.currentTime);
+    }
+  };
+  pr.addEventListener('pointerdown', e => {
+    p.dragging = true;
+    pr.setPointerCapture(e.pointerId);
+    seek(e);
+  });
+  pr.addEventListener('pointermove', e => { if (p.dragging) seek(e); });
+  pr.addEventListener('pointerup',   () => { p.dragging = false; });
+  pr.addEventListener('pointercancel', () => { p.dragging = false; });
+});
+
+document.querySelectorAll('.loopbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    const id = b.dataset.for;
+    players[id].loop = !players[id].loop;
+    b.classList.toggle('on', players[id].loop);
+    toast(players[id].loop ? 'Loop on 🔁' : 'Loop off');
+  });
+});
+
+/* ---------- 单选题：点选 → 判定 ---------- */
+const ANSWERS = { q11:'B' };  // FILL-5: 替换为篇目官方答案
+let answersShown = false;
+document.querySelectorAll('.opts').forEach(box => {
+  const q = box.dataset.q;
+  box.querySelectorAll('.opt').forEach(o => {
+    o.addEventListener('click', () => {
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;   // 正在选文字高亮时，不触发答题
+      if (answersShown) return;
+      box.querySelectorAll('.opt').forEach(x => x.classList.remove('picked','right','wrong'));
+      o.classList.add('picked');
+      if (o.dataset.key === ANSWERS[q]) { o.classList.add('right'); markDone(q); toast('✓ Correct!'); }
+      else { o.classList.add('wrong'); toast('✗ Listen again and try'); }
+    });
+  });
+});
+
+/* ---------- 答案显示 ---------- */
+function toggleAns(btn) {
+  const row = btn.parentElement;
+  const shown = row.querySelector('.answer').classList.toggle('show');
+  row.querySelector('.keyline').classList.toggle('show', shown);
+  btn.textContent = shown ? 'Hide answer' : (btn.closest('.mapitem') ? 'Answer' : 'Show answer');
+}
+function toggleAnswersAll() {
+  answersShown = !answersShown;
+  document.querySelectorAll('.ans-row').forEach(row => {
+    const ans = row.querySelector('.answer'), key = row.querySelector('.keyline'), btn = row.querySelector('.ansbtn');
+    if (answersShown) {
+      ans?.classList.add('show'); key?.classList.add('show');
+      if (btn && btn.getAttribute('onclick') === 'toggleAns(this)') btn.textContent = 'Hide answer';
+    } else {
+      ans?.classList.remove('show'); key?.classList.remove('show');
+      if (btn && btn.getAttribute('onclick') === 'toggleAns(this)') btn.textContent = btn.closest('.mapitem') ? 'Answer' : 'Show answer';
+    }
+  });
+  document.querySelectorAll('.opts').forEach(box => {
+    const q = box.dataset.q;
+    box.querySelectorAll('.opt').forEach(x => {
+      x.classList.toggle('right', answersShown && x.dataset.key === ANSWERS[q]);
+    });
+  });
+  document.getElementById('showAllBtn').textContent = answersShown ? '🙈 Hide all answers' : '👁 Show all answers';
+}
+
+/* ---------- 导航 + 学习进度 ---------- */
+const SECTIONS = [
+  ['sec-intro','Intro'], ['sec-q11','Q11'], ['sec-q12','Q12'],
+  ['sec-map','Map'], ['sec-vocab','Vocabulary'], ['sec-speaking','Speaking'], ['sec-full','Full audio']
+];
+const navEl = document.getElementById('nav');
+const doneSet = new Set(JSON.parse(localStorage.getItem('ielts_listening_done') || '[]'));
+SECTIONS.forEach(([id,label],i) => {
+  const b = document.createElement('button');
+  b.className = 'navbtn'; b.id = 'nav-' + id; b.textContent = label;
+  b.onclick = () => document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  if (doneSet.has(id)) b.classList.add('done');
+  navEl.appendChild(b);
+});
+function markActiveNav(id) {
+  const el = document.getElementById('sec-' + id);
+  const sec = id === 'full' ? 'sec-full' : (el && el.closest('.mapitems') ? 'sec-map' : (el ? 'sec-' + id : 'sec-intro'));
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('nav-' + sec);
+  if (target) target.classList.add('active');
+}
+function markDone(id) {
+  const el = document.getElementById('sec-' + id);
+  const sec = id === 'full' ? 'sec-full' : (el && el.closest('.mapitems') ? 'sec-map' : (el ? 'sec-' + id : 'sec-intro'));
+  doneSet.add(sec);
+  localStorage.setItem('ielts_listening_done', JSON.stringify([...doneSet]));
+  document.getElementById('nav-' + sec)?.classList.add('done');
+}
+
+/* ---------- 提示 ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- 文字高亮 + 旁注 ---------- */
+const MARKS_KEY = 'ielts_listening_marks_v1';
+let marks = JSON.parse(localStorage.getItem(MARKS_KEY) || '{}');
+const HL_SEL = 'h2.qstem, .opts .opt > span:last-child, .intro-phrases li, .mapitem .mq, .keyline, .vcard .en, .exam-notes li, .exam-table td, .exam-inst';
+let hlSeq = 0;
+document.querySelectorAll(HL_SEL).forEach(el => {
+  el.classList.add('hlable');
+  el.dataset.hlid = 'h' + (++hlSeq);
+});
+// 恢复已保存的高亮与旁注
+Object.entries(marks).forEach(([hlid, html]) => {
+  const el = document.querySelector('[data-hlid="' + hlid + '"]');
+  if (el) el.innerHTML = html;
+});
+function saveMarks() {
+  document.querySelectorAll('.hlable').forEach(el => marks[el.dataset.hlid] = el.innerHTML);
+  localStorage.setItem(MARKS_KEY, JSON.stringify(marks));
+}
+
+const bar = document.getElementById('hlbar');
+let curRange = null, curEl = null;
+function hideBar() { bar.style.display = 'none'; curRange = null; curEl = null; }
+
+document.addEventListener('mouseup', e => {
+  if (bar.contains(e.target)) return;
+  setTimeout(() => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) { hideBar(); return; }
+    const range = sel.getRangeAt(0);
+    const a = range.startContainer.parentElement?.closest('.hlable');
+    const b2 = range.endContainer.parentElement?.closest('.hlable');
+    if (!a || a !== b2) { hideBar(); return; }   // 只允许在同一行内高亮
+    curRange = range.cloneRange(); curEl = a;
+    const rect = range.getBoundingClientRect();
+    bar.style.display = 'flex';
+    bar.style.left = Math.max(12, rect.left) + 'px';
+    bar.style.top = Math.max(12, rect.top - 52) + 'px';
+  }, 10);
+});
+
+bar.addEventListener('click', e => {
+  const act = e.target.dataset.act || (e.target.classList.contains('sw') ? 'mark:' + e.target.dataset.c : null);
+  if (!act) return;
+  if (act.startsWith('mark:')) applyMark(act.split(':')[1]);
+  else if (act === 'note') addNote();
+  else if (act === 'clear') clearSelMarks();
+});
+
+function applyMark(color) {
+  if (!curRange) return;
+  const span = document.createElement('span');
+  span.className = 'mark ' + color;
+  try {
+    span.appendChild(curRange.extractContents());
+    curRange.insertNode(span);
+    window.getSelection().removeAllRanges();
+    saveMarks();
+  } catch (err) { toast('Can\u2019t highlight this selection — try text within one line'); }
+  hideBar();
+}
+
+function addNote() {
+  if (!curRange) return;
+  const text = prompt('Add a side note (visible on the projection):');
+  if (!text) { hideBar(); return; }
+  const span = document.createElement('span');
+  span.className = 'mark n';
+  span.appendChild(curRange.extractContents());
+  curRange.insertNode(span);
+  const bubble = document.createElement('span');
+  bubble.className = 'note-bubble';
+  bubble.dataset.note = text;
+  bubble.textContent = '📝 ' + text;
+  span.after(bubble);
+  window.getSelection().removeAllRanges();
+  saveMarks(); hideBar();
+}
+
+// 点击旁注气泡：编辑或删除批注
+document.addEventListener('click', e => {
+  const bubble = e.target.closest('.note-bubble');
+  if (!bubble) return;
+  const t = prompt('Edit note (leave empty to delete):', bubble.dataset.note);
+  if (t === null) return;
+  if (t.trim() === '') { bubble.remove(); }
+  else { bubble.dataset.note = t; bubble.textContent = '📝 ' + t; }
+  saveMarks();
+});
+
+function unwrapMark(m) {
+  const parent = m.parentNode;
+  const next = m.nextSibling;
+  while (m.firstChild) parent.insertBefore(m.firstChild, m);
+  parent.removeChild(m);
+  if (next && next.classList && next.classList.contains('note-bubble')) next.remove();
+}
+
+function clearSelMarks() {
+  if (!curEl) { hideBar(); return; }
+  [...curEl.querySelectorAll('.mark')].forEach(m => {
+    try { if (curRange.intersectsNode(m)) unwrapMark(m); } catch (e) {}
+  });
+  window.getSelection().removeAllRanges();
+  saveMarks(); hideBar();
+}
+
+function clearAllMarks() {
+  if (!confirm('Clear all highlights and side notes?')) return;
+  [...document.querySelectorAll('.mark')].forEach(unwrapMark);
+  saveMarks();
+  toast('All highlights cleared');
+}
+
+/* ---------- Understanding Check ---------- */
+function toggleCheck(btn) {
+  const z = btn.closest('.check-zone');
+  const open = z.classList.toggle('open');
+  btn.textContent = open ? 'Hide suggested answers' : 'Show suggested answers';
+}
+
+/* ---------- 题卡内音频文字稿（FILL-9） ---------- */
+function toggleScript(btn) {
+  const box = btn.nextElementSibling;
+  const open = box.classList.toggle('open');
+  btn.textContent = open ? '📄 Hide script' : '📄 Show script';
+  if (open) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ---------- 生词自测遮罩 + Task 6 答案 ---------- */
+function toggleZh() {
+  const sec = document.getElementById('sec-vocab');
+  sec.classList.toggle('hidezh');
+  const on = sec.classList.contains('hidezh');
+  sec.querySelector('.zh-toggle').textContent = on ? '🙉 Show Chinese (exit self-test)' : '🙈 Hide Chinese (self-test)';
+}
+let t6Shown = false;
+function fillT6() {
+  document.querySelectorAll('.t6 input').forEach(inp => {
+    if (t6Shown) { inp.value = ''; inp.classList.remove('filled'); }
+    else { inp.value = inp.dataset.a; inp.classList.add('filled'); }
+  });
+  t6Shown = !t6Shown;
+  const btn = document.querySelector('#sec-vocab .ansbtn');
+  btn.textContent = t6Shown ? 'Clear answers (let students try first)' : 'Show answers';
+}
+
+/* ---------- 口语活动：词汇挑战清单 + 60秒计时器 ---------- */
+const SP_KEY = 'ielts_listening_speaking_v1';
+let spUsed = new Set(JSON.parse(localStorage.getItem(SP_KEY) || '[]'));
+function updateSpProgress() {
+  const total = document.querySelectorAll('.sp-word').length;
+  document.getElementById('spProgress').textContent =
+    `Phrase challenge: ${spUsed.size} / ${total} used 🎯` + (spUsed.size === total ? ' — all phrases used. Brilliant! 🏆' : '');
+}
+document.querySelectorAll('.sp-word').forEach(w => {
+  const word = w.dataset.word;
+  if (spUsed.has(word)) w.classList.add('used');
+  w.addEventListener('click', () => {
+    if (spUsed.has(word)) spUsed.delete(word); else spUsed.add(word);
+    w.classList.toggle('used', spUsed.has(word));
+    localStorage.setItem(SP_KEY, JSON.stringify([...spUsed]));
+    updateSpProgress();
+  });
+});
+updateSpProgress();
+
+let spTimerId = null;
+function spTimerToggle() {
+  const btn = document.getElementById('spTimerBtn');
+  const disp = document.getElementById('spTimerDisplay');
+  if (spTimerId) {                      // 停止
+    clearInterval(spTimerId); spTimerId = null;
+    btn.textContent = '⏱ Start 60-second challenge'; btn.classList.remove('stop');
+    disp.textContent = '1:00'; disp.classList.remove('warn');
+    return;
+  }
+  let left = 60;
+  disp.textContent = '1:00'; disp.classList.remove('warn');
+  btn.textContent = '⏹ Stop'; btn.classList.add('stop');
+  spTimerId = setInterval(() => {
+    left--;
+    disp.textContent = '0:' + String(left).padStart(2, '0');
+    if (left <= 10) disp.classList.add('warn');
+    if (left <= 0) {
+      clearInterval(spTimerId); spTimerId = null;
+      disp.textContent = "Time's up! 🎤"; disp.classList.remove('warn');
+      btn.textContent = '⏱ Try again'; btn.classList.remove('stop');
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = 880; g.gain.value = 0.18;
+        o.start(); o.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+  }, 1000);
+}
+</script>
+</body>
+</html>

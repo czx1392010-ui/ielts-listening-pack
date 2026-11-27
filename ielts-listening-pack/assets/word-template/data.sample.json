@@ -1,0 +1,99 @@
+{
+  "headerText": "IELTS Listening · Learning Sheet (sample)",
+  "outputName": "sample-listening-sheet.docx",
+  "blocks": [
+    { "type": "title", "text": "IELTS Listening · Learning Sheet" },
+    { "type": "subtitle", "text": "A Visit to Riverside Community Garden" },
+    { "type": "meta", "lines": [
+      "Source: Sample material written for this template — no copyrighted exam content",
+      "Name: ______________  Class: ______________  Date: ______________"
+    ] },
+    { "type": "h1", "text": "Learning Objectives" },
+    { "type": "num", "items": [
+      "identify specific details in a short talk about a community project",
+      "predict the kind of word needed for each gap before listening",
+      "use six new phrases in a short speaking task"
+    ] },
+    { "type": "h1", "text": "Step 1  Pre-listening" },
+    { "type": "h2", "text": "Task 1  Lead-in: Talk About the Topic" },
+    { "type": "note", "text": "Discuss the THREE questions with your partner. Do not look up the phrases yet — guess what the talk will be about." },
+    { "type": "bullets", "items": [
+      "Have you ever visited a community garden or a shared outdoor space?",
+      "What things can a neighbourhood grow or build together?",
+      "Predict: what problems and solutions might the speaker mention?"
+    ] },
+    { "type": "lines", "count": 2 },
+    { "type": "h1", "text": "Step 2  While-listening" },
+    { "type": "h2", "text": "Task 2  Questions 1–3 · Multiple choice" },
+    { "type": "mc", "stem": [
+      { "k": "t", "s": "The garden was started by " },
+      { "k": "w", "s": "a group of neighbours" },
+      { "k": "t", "s": " in 2018." }
+    ], "options": ["A  the city council", "B  a group of neighbours", "C  a local school"] },
+    { "type": "mc", "stem": [
+      { "k": "t", "s": "One problem the speaker mentions is " },
+      { "k": "w", "s": "a lack of water" },
+      { "k": "t", "s": " in summer." }
+    ], "options": ["A  too much noise", "B  a lack of water", "C  poor public transport"] },
+    { "type": "h2", "text": "Task 3  Questions 4–6 · Note completion" },
+    { "type": "note", "text": "Write ONE WORD ONLY for each answer." },
+    { "type": "table", "header": ["Place", "Detail"], "widths": [28, 72], "boldCol0": true, "rows": [
+      ["Entrance", "next to the ______ (4)"],
+      ["Greenhouse", "used mainly for ______ (5)"],
+      ["Meeting point", "beside the ______ (6)"]
+    ] },
+    { "type": "h1", "text": "Step 3  Intensive listening" },
+    { "type": "h2", "text": "Task 4  Listen again and complete the transcript" },
+    { "type": "note", "text": "Some words are missing from the transcript. Listen and write them in." },
+    { "type": "speech", "speaker": "SPEAKER", "content": [
+      { "k": "t", "s": "The garden began as " },
+      { "k": "w", "s": "a small empty plot" },
+      { "k": "t", "s": ". A few neighbours decided to " },
+      { "k": "a", "s": "clear it together" },
+      { "k": "t", "s": " and plant vegetables." }
+    ] },
+    { "type": "speech", "speaker": "SPEAKER", "content": [
+      { "k": "t", "s": "In summer, the biggest problem was " },
+      { "k": "w", "s": "water" },
+      { "k": "t", "s": ", so we built a rainwater tank." }
+    ] },
+    { "type": "h1", "text": "Step 4  Post-listening" },
+    { "type": "h2", "text": "Task 5  Key phrases" },
+    { "type": "table", "widths": [28, 22, 28, 22], "rows": [
+      ["take part in", "参加", "look after", "照料"],
+      ["set up", "建立", "run out of", "用完"],
+      ["a shortage of", "短缺", "get together", "聚在一起"]
+    ] },
+    { "type": "h2", "text": "Task 6  Vocabulary" },
+    { "type": "table", "widths": [16, 15, 6, 13, 16, 15, 6, 13], "rows": [
+      ["neighbourhood", "/ˈneɪbəhʊd/", "n.", "社区", "volunteer", "/ˌvɒlənˈtɪə(r)/", "n.", "志愿者"],
+      ["plot", "/plɒt/", "n.", "小块地", "tank", "/tæŋk/", "n.", "水箱"]
+    ] },
+    { "type": "h2", "text": "Task 7  Use the phrases" },
+    { "type": "wordbank", "items": ["look after", "run out of", "get together", "take part in", "set up", "a shortage of"] },
+    { "type": "num", "items": [
+      "We need to ______ the plants every day.",
+      "The group ______ a rainwater tank last year.",
+      "Neighbours ______ every Saturday morning."
+    ] },
+    { "type": "h2", "text": "Task 8  Writing" },
+    { "type": "note", "text": "Write 50–60 words about a shared space in your neighbourhood. What is it like and how is it used?" },
+    { "type": "lines", "count": 4 },
+    { "type": "divider" },
+    { "type": "h1", "text": "IELTS Speaking Practice" },
+    { "type": "h2", "text": "Part 1 · Answer — Reason — Example" },
+    { "type": "bullets", "items": [
+      "Do you live near a park or garden?",
+      "Who do you usually spend time outdoors with?"
+    ] },
+    { "type": "h2", "text": "Part 2 · Cue card" },
+    { "type": "note", "text": "Describe a place where people in your neighbourhood get together. You should say: where it is, what people do there, when you go there, and explain why it is useful." },
+    { "type": "lines", "count": 3 },
+    { "type": "pagebreak" },
+    { "type": "h2red", "text": "Answer Key — remove before printing", "pb": false },
+    { "type": "answer", "text": "Task 2: 1 B  ·  2 B" },
+    { "type": "answer", "text": "Task 3: 4 shop  ·  5 seedlings  ·  6 pond" },
+    { "type": "answer", "text": "Task 4: a small empty plot  ·  clear it together  ·  water" },
+    { "type": "answer", "text": "Task 7: 1 look after  ·  2 set up  ·  3 get together" }
+  ]
+}
